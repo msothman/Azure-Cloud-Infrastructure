@@ -1,0 +1,270 @@
+#cloud-config
+# =============================================================================
+# Cloud-Init Configuration for Azure Linux VMs
+# =============================================================================
+# This configuration is applied to VMs on first boot to:
+# - Update system packages
+# - Install required software
+# - Configure security settings
+# - Set up monitoring agents
+# - Configure web server (nginx)
+# =============================================================================
+
+# Package Management
+package_update: true
+package_upgrade: true
+package_reboot_if_required: false
+
+# Install packages
+packages:
+  - nginx
+  - htop
+  - curl
+  - wget
+  - jq
+  - unzip
+  - net-tools
+  - apt-transport-https
+  - ca-certificates
+  - software-properties-common
+  - fail2ban
+  - ufw
+
+# Create groups
+groups:
+  - webadmin
+
+# Create users
+users:
+  - default
+  - name: webadmin
+    groups: [webadmin, sudo]
+    shell: /bin/bash
+    sudo: ['ALL=(ALL) NOPASSWD:ALL']
+
+# Write configuration files
+write_files:
+  # Health check endpoint
+  - path: /var/www/html/health
+    content: |
+      OK
+    permissions: '0644'
+    owner: www-data:www-data
+
+  # Custom nginx configuration
+  - path: /etc/nginx/conf.d/security.conf
+    content: |
+      # Security headers
+      add_header X-Frame-Options "SAMEORIGIN" always;
+      add_header X-Content-Type-Options "nosniff" always;
+      add_header X-XSS-Protection "1; mode=block" always;
+      add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+
+      # Hide nginx version
+      server_tokens off;
+
+      # Limit request size
+      client_max_body_size 10M;
+
+      # Timeouts
+      client_body_timeout 10;
+      client_header_timeout 10;
+      keepalive_timeout 65;
+      send_timeout 10;
+    permissions: '0644'
+    owner: root:root
+
+  # Nginx site configuration
+  - path: /etc/nginx/sites-available/webapp
+    content: |
+      server {
+          listen 80 default_server;
+          listen [::]:80 default_server;
+
+          root /var/www/html;
+          index index.html index.htm;
+
+          server_name _;
+
+          location / {
+              try_files $uri $uri/ =404;
+          }
+
+          location /health {
+              access_log off;
+              return 200 'OK';
+              add_header Content-Type text/plain;
+          }
+
+          location /status {
+              stub_status on;
+              access_log off;
+              allow 10.0.0.0/8;
+              deny all;
+          }
+
+          # Deny access to sensitive files
+          location ~ /\. {
+              deny all;
+          }
+      }
+    permissions: '0644'
+    owner: root:root
+
+  # Fail2ban configuration
+  - path: /etc/fail2ban/jail.local
+    content: |
+      [DEFAULT]
+      bantime = 3600
+      findtime = 600
+      maxretry = 5
+
+      [sshd]
+      enabled = true
+      port = ssh
+      filter = sshd
+      logpath = /var/log/auth.log
+      maxretry = 3
+      bantime = 7200
+
+      [nginx-http-auth]
+      enabled = true
+      filter = nginx-http-auth
+      port = http,https
+      logpath = /var/log/nginx/error.log
+    permissions: '0644'
+    owner: root:root
+
+  # SSH hardening configuration
+  - path: /etc/ssh/sshd_config.d/hardening.conf
+    content: |
+      # Disable root login
+      PermitRootLogin no
+
+      # Disable password authentication
+      PasswordAuthentication no
+
+      # Use only SSH protocol 2
+      Protocol 2
+
+      # Limit authentication attempts
+      MaxAuthTries 3
+
+      # Set idle timeout
+      ClientAliveInterval 300
+      ClientAliveCountMax 2
+
+      # Disable empty passwords
+      PermitEmptyPasswords no
+
+      # Disable X11 forwarding
+      X11Forwarding no
+
+      # Log level
+      LogLevel VERBOSE
+    permissions: '0600'
+    owner: root:root
+
+  # Sysctl security settings
+  - path: /etc/sysctl.d/99-security.conf
+    content: |
+      # IP Spoofing protection
+      net.ipv4.conf.all.rp_filter = 1
+      net.ipv4.conf.default.rp_filter = 1
+
+      # Ignore ICMP broadcast requests
+      net.ipv4.icmp_echo_ignore_broadcasts = 1
+
+      # Disable source packet routing
+      net.ipv4.conf.all.accept_source_route = 0
+      net.ipv6.conf.all.accept_source_route = 0
+
+      # Ignore send redirects
+      net.ipv4.conf.all.send_redirects = 0
+      net.ipv4.conf.default.send_redirects = 0
+
+      # Block SYN attacks
+      net.ipv4.tcp_syncookies = 1
+      net.ipv4.tcp_max_syn_backlog = 2048
+      net.ipv4.tcp_synack_retries = 2
+      net.ipv4.tcp_syn_retries = 5
+
+      # Log Martians
+      net.ipv4.conf.all.log_martians = 1
+
+      # Disable IPv6 if not needed (uncomment if required)
+      # net.ipv6.conf.all.disable_ipv6 = 1
+    permissions: '0644'
+    owner: root:root
+
+  # Log rotation for application logs
+  - path: /etc/logrotate.d/webapp
+    content: |
+      /var/log/webapp/*.log {
+          daily
+          missingok
+          rotate 14
+          compress
+          delaycompress
+          notifempty
+          create 0640 www-data adm
+          sharedscripts
+          postrotate
+              [ -f /var/run/nginx.pid ] && kill -USR1 `cat /var/run/nginx.pid`
+          endscript
+      }
+    permissions: '0644'
+    owner: root:root
+
+  # Completion marker script
+  - path: /opt/scripts/cloud-init-complete.sh
+    content: |
+      #!/bin/bash
+      echo "Cloud-init completed at $(date)" >> /var/log/cloud-init-complete.log
+      echo "Hostname: $(hostname)" >> /var/log/cloud-init-complete.log
+      echo "IP Address: $(hostname -I)" >> /var/log/cloud-init-complete.log
+    permissions: '0755'
+    owner: root:root
+
+# Run commands
+runcmd:
+  # Create directories
+  - mkdir -p /var/log/webapp
+  - mkdir -p /opt/scripts
+
+  # Enable and configure UFW
+  - ufw default deny incoming
+  - ufw default allow outgoing
+  - ufw allow ssh
+  - ufw allow http
+  - ufw allow https
+  - ufw --force enable
+
+  # Apply sysctl settings
+  - sysctl -p /etc/sysctl.d/99-security.conf
+
+  # Configure nginx
+  - rm -f /etc/nginx/sites-enabled/default
+  - ln -sf /etc/nginx/sites-available/webapp /etc/nginx/sites-enabled/webapp
+  - nginx -t && systemctl restart nginx
+
+  # Enable services
+  - systemctl enable nginx
+  - systemctl enable fail2ban
+  - systemctl start fail2ban
+
+  # Restart SSH with new config
+  - systemctl restart sshd
+
+  # Run completion script
+  - /opt/scripts/cloud-init-complete.sh
+
+  # Set proper permissions
+  - chown -R www-data:www-data /var/www/html
+  - chmod -R 755 /var/www/html
+
+# Final message
+final_message: |
+  Cloud-init configuration complete.
+  System boot finished at $TIMESTAMP.
+  Uptime: $UPTIME seconds.

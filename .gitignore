@@ -1,0 +1,220 @@
+# =============================================================================
+# Terraform
+# =============================================================================
+
+# Local .terraform directories
+**/.terraform/*
+
+# .tfstate files
+*.tfstate
+*.tfstate.*
+
+# Crash log files
+crash.log
+crash.*.log
+
+# Exclude all .tfvars files, which are likely to contain sensitive data
+*.tfvars
+*.tfvars.json
+
+# Include example tfvars
+!terraform.tfvars.example
+!**/environments/*.tfvars
+
+# Ignore override files
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Ignore CLI configuration files
+.terraformrc
+terraform.rc
+
+# Terraform plan files
+*.tfplan
+tfplan*
+
+# Lock file (include in version control for consistency)
+# .terraform.lock.hcl
+
+# =============================================================================
+# Bicep
+# =============================================================================
+
+# Compiled ARM templates (optional - some prefer to include these)
+# *.json
+
+# =============================================================================
+# Azure
+# =============================================================================
+
+# Azure credentials
+*.azureauth
+azure.json
+.azure/
+
+# Service principal files
+sp.json
+credentials.json
+
+# =============================================================================
+# Secrets and Credentials
+# =============================================================================
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Private keys
+*.pem
+*.key
+id_rsa*
+!id_rsa*.pub
+
+# Certificate files
+*.crt
+*.cer
+*.pfx
+*.p12
+
+# Passwords and secrets
+*password*
+*secret*
+*credentials*
+!*password*.example
+!*secret*.example
+
+# =============================================================================
+# IDE and Editors
+# =============================================================================
+
+# Visual Studio Code
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# JetBrains IDEs
+.idea/
+*.iml
+*.iws
+
+# Visual Studio
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Sublime Text
+*.sublime-workspace
+*.sublime-project
+
+# =============================================================================
+# Operating Systems
+# =============================================================================
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+*.stackdump
+[Dd]esktop.ini
+$RECYCLE.BIN/
+*.cab
+*.msi
+*.msix
+*.msm
+*.msp
+*.lnk
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+
+# Linux
+*~
+.fuse_hidden*
+.directory
+.Trash-*
+.nfs*
+
+# =============================================================================
+# PowerShell
+# =============================================================================
+
+# Module analysis cache
+*.AnalyzerStatisticsCache
+
+# =============================================================================
+# Logs and Databases
+# =============================================================================
+
+# Logs
+*.log
+logs/
+log/
+
+# Databases
+*.db
+*.sqlite
+*.sqlite3
+
+# =============================================================================
+# Build and Output
+# =============================================================================
+
+# Build directories
+bin/
+obj/
+out/
+build/
+dist/
+
+# Package directories
+node_modules/
+packages/
+
+# =============================================================================
+# Temporary Files
+# =============================================================================
+
+# Temporary files
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+
+# Backup files
+*.bak
+*.backup
+*.old
+
+# =============================================================================
+# Project Specific
+# =============================================================================
+
+# Deployment outputs
+deployment-outputs.json
+outputs.json
+
+# Local scripts and notes
+local/
+scratch/
+notes/
+
+# Test outputs
+test-results/
+coverage/
+
+# SSH keys generated for deployment
+*.pub.backup

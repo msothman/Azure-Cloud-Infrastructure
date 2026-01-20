@@ -1,0 +1,102 @@
+# =============================================================================
+# Example Terraform Variables File
+# =============================================================================
+#
+# Copy this file to terraform.tfvars and fill in your values.
+# Alternatively, use environment-specific files in the environments/ folder.
+#
+# Usage:
+#   terraform plan -var-file="environments/dev.tfvars"
+#   terraform apply -var-file="environments/prod.tfvars"
+#
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Required Variables
+# -----------------------------------------------------------------------------
+
+# SQL Server administrator password (must be complex)
+sql_admin_password = "YourSecurePassword123!"
+
+# -----------------------------------------------------------------------------
+# Project Settings
+# -----------------------------------------------------------------------------
+
+project     = "infra"
+environment = "dev"  # dev, staging, or prod
+location    = "uksouth"
+owner       = "Your Name"
+
+# -----------------------------------------------------------------------------
+# Integration with Cloud Architecture Project (Optional)
+# -----------------------------------------------------------------------------
+
+# Set to true if you want to use an existing VNet from the Cloud Architecture project
+use_existing_network         = false
+existing_vnet_name           = "vnet-cloudarch-dev-swc-001"
+existing_vnet_resource_group = "rg-cloudarch-dev-swc-001"
+
+# -----------------------------------------------------------------------------
+# Network Configuration
+# -----------------------------------------------------------------------------
+
+vnet_address_space = ["10.0.0.0/16"]
+subnet_web_cidr    = "10.0.1.0/24"
+subnet_app_cidr    = "10.0.2.0/24"
+subnet_data_cidr   = "10.0.3.0/24"
+subnet_mgmt_cidr   = "10.0.4.0/24"
+
+# -----------------------------------------------------------------------------
+# Compute Configuration
+# -----------------------------------------------------------------------------
+
+vm_size             = "Standard_B2s"      # Standard_D2s_v3 for production
+vmss_sku            = "Standard_B2s"      # Standard_D2s_v3 for production
+vmss_instance_count = 1                   # 2 for production
+vmss_min_instances  = 1                   # 2 for production
+vmss_max_instances  = 2                   # 10 for production
+admin_username      = "azureadmin"
+generate_ssh_key    = true                # Set to false to use existing key
+ssh_public_key_path = "~/.ssh/id_rsa.pub" # Only used if generate_ssh_key is false
+
+# -----------------------------------------------------------------------------
+# Database Configuration
+# -----------------------------------------------------------------------------
+
+sql_admin_username  = "sqladmin"
+sql_sku_name        = "Basic"  # S1 for production
+sql_max_size_gb     = 2        # 250 for production
+sql_zone_redundant  = false    # true for production
+
+# Azure AD Administrator (optional)
+aad_admin_username  = ""
+aad_admin_object_id = ""
+
+# -----------------------------------------------------------------------------
+# Storage Configuration
+# -----------------------------------------------------------------------------
+
+storage_replication_type = "LRS"  # GRS for production
+
+# -----------------------------------------------------------------------------
+# Monitoring Configuration
+# -----------------------------------------------------------------------------
+
+log_retention_days = 30   # 90 for production
+alert_email        = "your.email@example.com"
+
+# -----------------------------------------------------------------------------
+# Backup Configuration
+# -----------------------------------------------------------------------------
+
+backup_retention_daily   = 7   # 30 for production
+backup_retention_weekly  = 0   # 12 for production
+backup_retention_monthly = 0   # 12 for production
+
+# -----------------------------------------------------------------------------
+# Security Configuration
+# -----------------------------------------------------------------------------
+
+# IP addresses allowed to access resources (your public IP)
+allowed_ips = []
+# allowed_ips = ["203.0.113.50"]

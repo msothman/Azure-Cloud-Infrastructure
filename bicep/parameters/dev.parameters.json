@@ -1,0 +1,78 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "project": {
+      "value": "infra"
+    },
+    "environment": {
+      "value": "dev"
+    },
+    "location": {
+      "value": "uksouth"
+    },
+    "owner": {
+      "value": "Mohammad Othman"
+    },
+    "vnetAddressSpace": {
+      "value": "10.0.0.0/16"
+    },
+    "subnetWebCidr": {
+      "value": "10.0.1.0/24"
+    },
+    "subnetAppCidr": {
+      "value": "10.0.2.0/24"
+    },
+    "subnetDataCidr": {
+      "value": "10.0.3.0/24"
+    },
+    "subnetMgmtCidr": {
+      "value": "10.0.4.0/24"
+    },
+    "vmSize": {
+      "value": "Standard_B2s"
+    },
+    "vmssSku": {
+      "value": "Standard_B2s"
+    },
+    "vmssInstanceCount": {
+      "value": 1
+    },
+    "vmssMinInstances": {
+      "value": 1
+    },
+    "vmssMaxInstances": {
+      "value": 2
+    },
+    "adminUsername": {
+      "value": "azureadmin"
+    },
+    "sshPublicKey": {
+      "value": ""
+    },
+    "sqlAdminUsername": {
+      "value": "sqladmin"
+    },
+    "sqlAdminPassword": {
+      "value": ""
+    },
+    "sqlSkuName": {
+      "value": "Basic"
+    },
+    "sqlMaxSizeGb": {
+      "value": 2
+    },
+    "sqlZoneRedundant": {
+      "value": false
+    },
+    "storageReplicationType": {
+      "value": "LRS"
+    },
+    "logRetentionDays": {
+      "value": 30
+    },
+    "alertEmail": {
+      "value": ""
+    }
+  }
+}
